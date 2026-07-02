@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>¡Guardianes del Reciclaje!</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --green:  #2ECC71;
+    --green-d:#27AE60;
+    --blue:   #3498DB;
+    --blue-d: #2980B9;
+    --dark:   #4A4A4A;
+    --dark-d: #2C2C2C;
+    --sky:    #87CEEB;
+    --grass:  #5DBB63;
+    --ground: #8B6914;
+    --gold:   #F1C40F;
+    --red:    #E74C3C;
+    --white:  #FFFFFF;
+    --cream:  #FFF9F0;
+    --shadow: rgba(0,0,0,0.25);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', cursive;
+    background: var(--sky);
+  }
+
+  /* ===== SCENES ===== */
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity .5s;
+  }
+  .scene.hidden { opacity: 0; pointer-events: none; }
+
+  /* ===== INTRO SCENE ===== */
+  #intro {
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E0FF 55%, #5DBB63 55%, #4CAF50 100%);
+  }
+  .intro-cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: .85;
+    animation: floatCloud 12s linear infinite;
+  }
+  @keyframes floatCloud {
+    from { transform: translateX(-200px); }
+    to   { transform: translateX(110vw); }
+  }
+  .intro-title {
+    font-size: clamp(2rem, 7vw, 4.5rem);
+    color: #fff;
+    text-shadow: 3px 3px 0 #27AE60, 5px 5px 0 rgba(0,0,0,.2);
+    text-align: center;
+    animation: bounce 1s ease infinite alternate;
+    z-index: 2;
+  }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  .intro-subtitle {
+    font-size: clamp(1rem, 3.5vw, 1.8rem);
+    color: #FFF9D0;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.3);
+    text-align: center;
+    margin: 8px 20px;
+    z-index: 2;
+  }
+  .mascot-big {
+    font-size: clamp(5rem, 18vw, 10rem);
+    animation: wiggle 2s ease-in-out infinite;
+    z-index: 2;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,.3));
+  }
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-8deg) scale(1); }
+    50%      { transform: rotate(8deg) scale(1.08); }
+  }
+  .btn-start {
+    margin-top: 18px;
+    padding: 22px 55px;
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    font-family: inherit;
+    background: linear-gradient(135deg, #F1C40F, #F39C12);
+    color: #fff;
+    border: none;
+    border-radius: 60px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #B7770D, 0 12px 20px rgba(0,0,0,.3);
+    transition: transform .1s, box-shadow .1s;
+    z-index: 2;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+  }
+  .btn-start:active { transform: translateY(5px); box-shadow: 0 3px 0 #B7770D; }
+
+  /* ===== PARK (GAME) SCENE ===== */
+  #game {
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E0FF 50%, #5DBB63 50%, #4DB356 100%);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* Sun */
+  .sun {
+    position: absolute; top: 12px; left: 20px;
+    width: clamp(50px,10vw,80px); height: clamp(50px,10vw,80px);
+    background: radial-gradient(circle, #FFE566, #FFCC00);
+    border-radius: 50%;
+    box-shadow: 0 0 30px 10px rgba(255,230,80,.5);
+    animation: rotateSun 20s linear infinite;
+  }
+  .sun::before {
+    content: '';
+    position: absolute; inset: -14px;
+    background: transparent;
+    border-radius: 50%;
+    box-shadow:
+      0 -22px 0 6px rgba(255,210,0,.5),
+      0  22px 0 6px rgba(255,210,0,.5),
+      -22px 0 0 6px rgba(255,210,0,.5),
+      22px  0 0 6px rgba(255,210,0,.5);
+  }
+  @keyframes rotateSun { to { transform: rotate(360deg); } }
+
+  /* Trees */
+  .trees { position: absolute; bottom: 28%; width: 100%; display: flex; justify-content: space-between; padding: 0 8px; pointer-events: none; }
+  .tree { display: flex; flex-direction: column; align-items: center; }
+  .tree-crown { font-size: clamp(2.5rem,8vw,5rem); animation: sway 3s ease-in-out infinite; }
+  .tree:nth-child(2) .tree-crown { animation-delay: .5s; font-size: clamp(2rem,6vw,3.5rem); }
+  .tree:nth-child(3) .tree-crown { animation-delay: 1s; }
+  @keyframes sway { 0%,100%{ transform:rotate(-5deg); } 50%{ transform:rotate(5deg); } }
+  .tree-trunk { width: clamp(10px,2vw,16px); height: clamp(20px,4vw,32px); background: #8B4513; border-radius: 4px; }
+
+  /* Birds */
+  .bird {
+    position: absolute;
+    font-size: clamp(1rem,3vw,1.8rem);
+    animation: flyBird 14s linear infinite;
+    top: 8%;
+  }
+  .bird:nth-child(2) { animation-duration: 18s; top: 14%; animation-delay: -6s; }
+  @keyframes flyBird { from{left:-60px;} to{left:110%;} }
+
+  /* Flowers */
+  .flowers { position: absolute; bottom: 27%; width: 100%; display: flex; justify-content: space-around; pointer-events: none; }
+  .flower { font-size: clamp(1.2rem,3.5vw,2.2rem); }
+
+  /* Stars row */
+  #stars-row {
+    position: absolute;
+    top: 8px; right: 12px;
+    display: flex; gap: 4px;
+    z-index: 10;
+  }
+  .star-slot { font-size: clamp(1.4rem,4vw,2.2rem); opacity: .25; transition: all .3s; }
+  .star-slot.earned { opacity: 1; animation: starPop .4s ease; }
+  @keyframes starPop { 0%{transform:scale(0) rotate(-20deg);} 60%{transform:scale(1.4) rotate(10deg);} 100%{transform:scale(1) rotate(0);} }
+
+  /* Score */
+  #score-badge {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(255,255,255,.9);
+    border-radius: 30px;
+    padding: 4px 18px;
+    font-size: clamp(.9rem,3vw,1.3rem);
+    color: #27AE60;
+    font-weight: bold;
+    box-shadow: 0 3px 8px rgba(0,0,0,.2);
+    z-index: 10;
+  }
+
+  /* MASCOT guide */
+  #mascot-guide {
+    position: absolute;
+    bottom: 24%;
+    left: clamp(4px,2vw,20px);
+    font-size: clamp(2.5rem,8vw,5rem);
+    animation: mascotFloat 3s ease-in-out infinite;
+    z-index: 8;
+    cursor: default;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,.25));
+  }
+  @keyframes mascotFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+
+  /* SPEECH bubble */
+  #speech {
+    position: absolute;
+    bottom: calc(24% + clamp(60px,14vw,100px));
+    left: clamp(60px,14vw,120px);
+    background: #fff;
+    border-radius: 16px;
+    padding: 8px 14px;
+    font-size: clamp(.8rem,2.5vw,1.1rem);
+    color: #333;
+    max-width: clamp(130px,35vw,230px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    z-index: 9;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  #speech::after {
+    content: '';
+    position: absolute; bottom: -12px; left: 20px;
+    border: 8px solid transparent;
+    border-top-color: #fff;
+    border-bottom: none;
+  }
+  #speech.show { opacity: 1; }
+
+  /* TRASH PILE */
+  #trash-pile {
+    position: absolute;
+    bottom: 26%;
+    right: clamp(8px,3vw,30px);
+    display: flex; gap: 6px; flex-wrap: wrap;
+    width: clamp(100px,28vw,200px);
+    justify-content: flex-end;
+    z-index: 7;
+  }
+
+  /* ACTIVE ITEM (draggable) */
+  #active-item {
+    position: absolute;
+    font-size: clamp(3.5rem,12vw,6rem);
+    z-index: 20;
+    cursor: grab;
+    user-select: none;
+    filter: drop-shadow(3px 6px 8px rgba(0,0,0,.3));
+    transition: transform .1s;
+    touch-action: none;
+  }
+  #active-item:active { cursor: grabbing; transform: scale(1.15); }
+  #active-item.spawning { animation: itemSpawn .5s ease; }
+  @keyframes itemSpawn { from{transform:scale(0) rotate(-20deg);} to{transform:scale(1) rotate(0);} }
+
+  /* Item label */
+  #item-label {
+    position: absolute;
+    background: rgba(255,255,255,.92);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: clamp(.85rem,2.8vw,1.2rem);
+    color: #333;
+    z-index: 21;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* BINS */
+  #bins {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 0 8px 4px;
+    z-index: 6;
+  }
+  .bin {
+    display: flex; flex-direction: column; align-items: center;
+    cursor: pointer;
+    transition: transform .2s;
+    position: relative;
+  }
+  .bin:hover, .bin.highlight { transform: scale(1.1) translateY(-6px); }
+  .bin-emoji { font-size: clamp(1rem,3vw,1.8rem); }
+  .bin-body {
+    width: clamp(68px,18vw,120px);
+    height: clamp(75px,20vw,135px);
+    border-radius: 0 0 14px 14px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,.2), 0 4px 12px rgba(0,0,0,.25);
+  }
+  .bin-lid {
+    width: clamp(76px,20vw,132px);
+    height: clamp(18px,5vw,28px);
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -3px 0 rgba(0,0,0,.15);
+  }
+  .bin-icon { font-size: clamp(1.6rem,5vw,3.2rem); }
+  .bin-label {
+    font-size: clamp(.6rem,1.8vw,1rem);
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,.4);
+    margin-top: 2px;
+    text-align: center;
+  }
+  /* Bin colors */
+  #bin-organic   .bin-lid  { background: #27AE60; }
+  #bin-organic   .bin-body { background: linear-gradient(180deg,#2ECC71,#27AE60); }
+  #bin-recycle   .bin-lid  { background: #2980B9; }
+  #bin-recycle   .bin-body { background: linear-gradient(180deg,#3498DB,#2980B9); }
+  #bin-inorganic .bin-lid  { background: #555; }
+  #bin-inorganic .bin-body { background: linear-gradient(180deg,#777,#444); }
+
+  /* Bin hit flash */
+  .bin.correct-flash  { animation: correctFlash .4s ease; }
+  .bin.wrong-flash    { animation: wrongFlash .4s ease; }
+  @keyframes correctFlash { 0%,100%{filter:none;} 50%{filter:brightness(1.6) drop-shadow(0 0 12px #2ECC71);} }
+  @keyframes wrongFlash   { 0%,100%{filter:none;} 50%{filter:brightness(1.4) drop-shadow(0 0 12px #E74C3C);} }
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 12px; height: 12px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 100;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg) scale(.5); opacity: 0; }
+  }
+
+  /* ===== WIN SCENE ===== */
+  #win {
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+    z-index: 50;
+  }
+  .firework {
+    position: absolute;
+    font-size: clamp(2rem,8vw,5rem);
+    animation: fireworkPop 1.5s ease forwards;
+    pointer-events: none;
+  }
+  @keyframes fireworkPop {
+    0%   { transform: scale(0); opacity: 1; }
+    50%  { transform: scale(1.5); opacity: 1; }
+    100% { transform: scale(2.5); opacity: 0; }
+  }
+  .medal {
+    font-size: clamp(5rem,18vw,10rem);
+    animation: medalSpin 1s ease;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,.8));
+  }
+  @keyframes medalSpin { from{transform:rotateY(0deg);} to{transform:rotateY(720deg);} }
+  .win-title {
+    font-size: clamp(1.8rem,6vw,3.5rem);
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #B8860B, 4px 4px 8px rgba(0,0,0,.5);
+    text-align: center;
+    margin: 8px 16px;
+  }
+  .win-subtitle {
+    font-size: clamp(1rem,3vw,1.6rem);
+    color: #fff;
+    text-align: center;
+    opacity: .9;
+    margin: 0 20px 12px;
+  }
+  .btn-replay {
+    padding: 18px 44px;
+    font-size: clamp(1.2rem,4vw,1.8rem);
+    font-family: inherit;
+    background: linear-gradient(135deg, #2ECC71, #27AE60);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #1A8A4A, 0 10px 16px rgba(0,0,0,.3);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn-replay:active { transform: translateY(4px); box-shadow: 0 2px 0 #1A8A4A; }
+
+  /* ===== SCORE in bottom area ===== */
+  #progress-text {
+    position: absolute;
+    top: 52px; left: 50%; transform: translateX(-50%);
+    font-size: clamp(.75rem,2.2vw,1rem);
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0,0,0,.5);
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  /* ===== FEEDBACK overlay ===== */
+  #feedback-overlay {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    z-index: 80;
+  }
+  #feedback-msg {
+    font-size: clamp(2rem,8vw,5rem);
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.4);
+    opacity: 0;
+    transition: opacity .2s;
+    text-align: center;
+  }
+  #feedback-msg.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- =================== INTRO SCENE =================== -->
+<div class="scene" id="intro">
+  <!-- Clouds -->
+  <div class="intro-cloud" style="width:180px;height:60px;top:12%;left:-200px;animation-duration:15s;animation-delay:0s;"></div>
+  <div class="intro-cloud" style="width:130px;height:45px;top:22%;left:-150px;animation-duration:20s;animation-delay:-8s;"></div>
+  <div class="intro-cloud" style="width:220px;height:70px;top:6%;left:-250px;animation-duration:25s;animation-delay:-15s;"></div>
+
+  <div class="mascot-big" id="intro-mascot">🦝</div>
+  <div class="intro-title">¡Guardianes del<br>Reciclaje!</div>
+  <div class="intro-subtitle">Ayuda a limpiar el parque 🌳</div>
+  <button class="btn-start" id="btn-start" onclick="startGame()">¡Jugar! 🎮</button>
+</div>
+
+<!-- =================== GAME SCENE =================== -->
+<div class="scene hidden" id="game">
+  <!-- Sky decorations -->
+  <div class="sun"></div>
+  <div class="bird">🐦</div>
+  <div class="bird">🦋</div>
+
+  <!-- Trees -->
+  <div class="trees">
+    <div class="tree"><div class="tree-crown">🌲</div><div class="tree-trunk"></div></div>
+    <div class="tree"><div class="tree-crown">🌳</div><div class="tree-trunk"></div></div>
+    <div class="tree"><div class="tree-crown">🌲</div><div class="tree-trunk"></div></div>
+    <div class="tree"><div class="tree-crown">🌴</div><div class="tree-trunk"></div></div>
+  </div>
+
+  <!-- Flowers -->
+  <div class="flowers">
+    <div class="flower">🌸</div><div class="flower">🌼</div>
+    <div class="flower">🌺</div><div class="flower">🌻</div>
+    <div class="flower">🌸</div><div class="flower">🌷</div>
+  </div>
+
+  <!-- Score row -->
+  <div id="stars-row"></div>
+  <div id="score-badge">⭐ 0 / 15</div>
+  <div id="progress-text">Objeto 1 de 15</div>
+
+  <!-- Mascot & speech -->
+  <div id="mascot-guide">🦝</div>
+  <div id="speech"></div>
+
+  <!-- Draggable item -->
+  <div id="active-item"></div>
+  <div id="item-label"></div>
+
+  <!-- Bins -->
+  <div id="bins">
+    <div class="bin" id="bin-organic" onclick="handleBinClick('organic')">
+      <div class="bin-emoji">🍃</div>
+      <div class="bin-lid"></div>
+      <div class="bin-body">
+        <div class="bin-icon">🌿</div>
+        <div class="bin-label">Orgánico</div>
+      </div>
+    </div>
+    <div class="bin" id="bin-recycle" onclick="handleBinClick('recycle')">
+      <div class="bin-emoji">♻️</div>
+      <div class="bin-lid"></div>
+      <div class="bin-body">
+        <div class="bin-icon">🔄</div>
+        <div class="bin-label">Reciclable</div>
+      </div>
+    </div>
+    <div class="bin" id="bin-inorganic" onclick="handleBinClick('inorganic')">
+      <div class="bin-emoji">🗑️</div>
+      <div class="bin-lid"></div>
+      <div class="bin-body">
+        <div class="bin-icon">🚯</div>
+        <div class="bin-label">Inorgánico</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback overlay -->
+  <div id="feedback-overlay">
+    <div id="feedback-msg"></div>
+  </div>
+</div>
+
+<!-- =================== WIN SCENE =================== -->
+<div class="scene hidden" id="win">
+  <div class="medal">🏅</div>
+  <div class="win-title">¡Guardián del<br>Reciclaje! 🌍</div>
+  <div class="win-subtitle">¡Limpiaste el parque!<br>¡Eres un héroe del planeta!</div>
+  <div id="win-stars" style="font-size:clamp(1.5rem,5vw,2.5rem);margin:8px 0;"></div>
+  <button class="btn-replay" onclick="replay()">🔄 ¡Jugar de nuevo!</button>
+</div>
+
+<script>
+/* ===================================================
+   GUARDIANES DEL RECICLAJE — v1.0
+   Educational game for 4-5 year olds (NEM / Mexico)
+   =================================================== */
+
+// ── ITEMS DATA ──────────────────────────────────────
+const ITEMS = [
+  // Orgánico
+  { emoji:'🍌', name:'Cáscara de plátano',   type:'organic'    },
+  { emoji:'🍎', name:'Corazón de manzana',   type:'organic'    },
+  { emoji:'🍂', name:'Hojas secas',           type:'organic'    },
+  { emoji:'🍲', name:'Restos de comida',      type:'organic'    },
+  { emoji:'🥚', name:'Cáscara de huevo',      type:'organic'    },
+  // Reciclable
+  { emoji:'🧴', name:'Botella de plástico',  type:'recycle'    },
+  { emoji:'🥫', name:'Lata de aluminio',     type:'recycle'    },
+  { emoji:'📦', name:'Caja de cartón',       type:'recycle'    },
+  { emoji:'📰', name:'Periódico',            type:'recycle'    },
+  { emoji:'🍶', name:'Botella de vidrio',    type:'recycle'    },
+  // Inorgánico
+  { emoji:'🧷', name:'Pañal',               type:'inorganic'  },
+  { emoji:'🍟', name:'Envoltura de frituras',type:'inorganic'  },
+  { emoji:'🥤', name:'Popote',              type:'inorganic'  },
+  { emoji:'🪥', name:'Cepillo de dientes',  type:'inorganic'  },
+  { emoji:'🚬', name:'Colilla de cigarro',  type:'inorganic'  },
+];
+
+// ── STATE ───────────────────────────────────────────
+let queue = [], currentItem = null, score = 0, totalItems = 15;
+let dragX = 0, dragY = 0, isDragging = false, startX = 0, startY = 0;
+let speechEnabled = false, pendingVoice = null;
+
+// ── ELEMENTS ─────────────────────────────────────────
+const $intro   = document.getElementById('intro');
+const $game    = document.getElementById('game');
+const $win     = document.getElementById('win');
+const $item    = document.getElementById('active-item');
+const $label   = document.getElementById('item-label');
+const $speech  = document.getElementById('speech');
+const $badge   = document.getElementById('score-badge');
+const $progTxt = document.getElementById('progress-text');
+const $starsRow= document.getElementById('stars-row');
+const $feedMsg = document.getElementById('feedback-msg');
+const $mascot  = document.getElementById('mascot-guide');
+
+// ── SPEECH SYNTHESIS ──────────────────────────────────
+function speak(text, onEnd) {
+  if (!('speechSynthesis' in window)) { if(onEnd) onEnd(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-MX';
+  u.rate = 0.88;
+  u.pitch = 1.15;
+  u.volume = 1;
+  if (onEnd) u.onend = onEnd;
+  // Prefer a Latin Spanish voice
+  const voices = window.speechSynthesis.getVoices();
+  const best = voices.find(v => /es.MX|es-419|es.LA/i.test(v.lang))
+             || voices.find(v => /es/i.test(v.lang))
+             || null;
+  if (best) u.voice = best;
+  window.speechSynthesis.speak(u);
+}
+
+// Voices may load async
+window.speechSynthesis.onvoiceschanged = () => {
+  if (pendingVoice) { speak(...pendingVoice); pendingVoice = null; }
+};
+
+function speakSafe(text, onEnd) {
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length === 0) { pendingVoice = [text, onEnd]; }
+  else { speak(text, onEnd); }
+}
+
+// ── AUDIO (Web Audio tones) ───────────────────────────
+let audioCtx;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq, dur, type='sine', vol=0.3) {
+  try {
+    const ac = getAudio();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+    osc.start(); osc.stop(ac.currentTime + dur);
+  } catch(e) {}
+}
+function playSuccess() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f,.18,'triangle',.25), i*90));
+}
+function playError() {
+  [200,180].forEach((f,i) => setTimeout(() => playTone(f,.2,'sawtooth',.18), i*180));
+}
+function playCelebration() {
+  const notes = [523,659,784,1047,1319,1047,784,659,523,659,784,1047];
+  notes.forEach((f,i) => setTimeout(() => playTone(f,.15,'triangle',.25), i*100));
+}
+
+// ── CONFETTI ──────────────────────────────────────────
+function spawnConfetti(cx, cy, count=25) {
+  const colors = ['#F1C40F','#E74C3C','#3498DB','#2ECC71','#9B59B6','#FF6B6B','#FFA500'];
+  for (let i=0; i<count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = (cx - 6 + (Math.random()-0.5)*120) + 'px';
+      el.style.top  = (cy - 6 - Math.random()*60) + 'px';
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      el.style.animationDuration = (1.2 + Math.random()*1.2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }, i * 30);
+  }
+}
+
+function bigConfetti() {
+  for(let i=0;i<6;i++) {
+    setTimeout(() => spawnConfetti(
+      window.innerWidth * (.1 + Math.random()*.8),
+      window.innerHeight * .3,
+      30
+    ), i*250);
+  }
+}
+
+// ── SPEECH BUBBLE ─────────────────────────────────────
+let speechTimer;
+function showSpeech(text, duration=2800) {
+  clearTimeout(speechTimer);
+  $speech.textContent = text;
+  $speech.classList.add('show');
+  speechTimer = setTimeout(() => $speech.classList.remove('show'), duration);
+}
+
+// ── STARS ROW ─────────────────────────────────────────
+function buildStarsRow() {
+  $starsRow.innerHTML = '';
+  for (let i=0; i<totalItems; i++) {
+    const s = document.createElement('span');
+    s.className = 'star-slot';
+    s.textContent = '⭐';
+    $starsRow.appendChild(s);
+  }
+}
+function earnStar(index) {
+  const slots = $starsRow.querySelectorAll('.star-slot');
+  if (slots[index]) slots[index].classList.add('earned');
+}
+
+// ── FEEDBACK OVERLAY ──────────────────────────────────
+let feedTimer;
+function showFeedback(text, color='#2ECC71') {
+  clearTimeout(feedTimer);
+  $feedMsg.textContent = text;
+  $feedMsg.style.color = color;
+  $feedMsg.classList.add('show');
+  feedTimer = setTimeout(() => $feedMsg.classList.remove('show'), 1200);
+}
+
+// ── HIGHLIGHT BINS ────────────────────────────────────
+function highlightBins(on) {
+  document.querySelectorAll('.bin').forEach(b => b.classList.toggle('highlight', on));
+}
+
+// ── INIT GAME ─────────────────────────────────────────
+function startGame() {
+  // Unlock audio on first interaction
+  try { getAudio(); } catch(e) {}
+
+  queue = shuffle([...ITEMS]);
+  score = 0;
+  buildStarsRow();
+  updateScore();
+  $badge.textContent = `⭐ 0 / ${totalItems}`;
+
+  show($game); hide($intro);
+
+  speakSafe(
+    '¡Hola, pequeño guardián del planeta! Hoy vamos a limpiar el parque. Escucha con atención y coloca cada objeto en el bote correcto. ¡Tú puedes hacerlo!',
+    () => setTimeout(spawnItem, 500)
+  );
+}
+
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// ── SPAWN ITEM ────────────────────────────────────────
+function spawnItem() {
+  if (queue.length === 0) { endGame(); return; }
+  currentItem = queue.shift();
+
+  const isMobile = window.innerWidth < 600;
+  const centerX = window.innerWidth  / 2;
+  const centerY = window.innerHeight * (isMobile ? .38 : .42);
+
+  $item.textContent = currentItem.emoji;
+  $item.style.left  = (centerX - 50) + 'px';
+  $item.style.top   = (centerY - 50) + 'px';
+  $item.style.display = 'block';
+  $item.classList.remove('spawning');
+  void $item.offsetWidth;
+  $item.classList.add('spawning');
+
+  // Label
+  $label.textContent = currentItem.name;
+  $label.style.left  = (centerX - $label.offsetWidth/2 - 10) + 'px';
+  $label.style.top   = (centerY + clamp(55,16,90)) + 'px';
+  $label.style.display = 'block';
+  positionLabel();
+
+  // Say item name then instruction
+  speakSafe(
+    currentItem.name + '. ¿Dónde va esta basura? Tócala y arrástrala al bote correcto.',
+    null
+  );
+  showSpeech(`¿Dónde va\n${currentItem.name}?`, 3500);
+
+  // Show bins hint
+  setTimeout(highlightBins, 3600, false);
+}
+
+function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+function positionLabel() {
+  const itemRect = $item.getBoundingClientRect();
+  const lw = $label.offsetWidth || 150;
+  let lx = itemRect.left + itemRect.width/2 - lw/2;
+  lx = Math.max(4, Math.min(window.innerWidth - lw - 4, lx));
+  $label.style.left = lx + 'px';
+  $label.style.top  = (itemRect.bottom + 4) + 'px';
+}
+
+// ── BIN CLICK (tap to classify) ───────────────────────
+function handleBinClick(type) {
+  if (!currentItem) return;
+  evaluate(type);
+}
+
+// ── EVALUATE ANSWER ───────────────────────────────────
+function evaluate(chosen) {
+  if (!currentItem) return;
+  const correct = chosen === currentItem.type;
+  const binId = 'bin-' + chosen;
+  const binEl = document.getElementById(binId);
+
+  if (correct) {
+    // Flash bin green
+    binEl.classList.add('correct-flash');
+    setTimeout(() => binEl.classList.remove('correct-flash'), 500);
+
+    // Animate item flying into bin
+    const binRect = binEl.getBoundingClientRect();
+    const destX = binRect.left + binRect.width/2 - 50;
+    const destY = binRect.top;
+    $item.style.transition = 'left .35s ease, top .35s ease, opacity .35s';
+    $item.style.left  = destX + 'px';
+    $item.style.top   = destY + 'px';
+    $item.style.opacity = '0';
+    $label.style.opacity = '0';
+
+    playSuccess();
+    earnStar(score);
+    score++;
+    updateScore();
+
+    // Confetti from bin
+    setTimeout(() => spawnConfetti(binRect.left + binRect.width/2, binRect.top, 30), 250);
+    showFeedback('¡Muy bien! ⭐', '#2ECC71');
+
+    speakSafe('¡Excelente! ¡Muy bien! ¡Estás cuidando la naturaleza!');
+    showSpeech('¡Excelente! 🌟', 2200);
+
+    setTimeout(() => {
+      $item.style.transition = '';
+      $item.style.opacity = '1';
+      $label.style.opacity = '1';
+      nextItem();
+    }, 1200);
+
+  } else {
+    // Flash bin red
+    binEl.classList.add('wrong-flash');
+    setTimeout(() => binEl.classList.remove('wrong-flash'), 500);
+
+    playError();
+    showFeedback('¡Casi! 💪', '#E74C3C');
+    speakSafe('Casi lo logras. Inténtalo otra vez. Escucha bien y piensa dónde debe ir.');
+    showSpeech('¡Inténtalo otra vez! 💪', 3000);
+
+    // Shake item
+    $item.style.animation = 'none';
+    void $item.offsetWidth;
+    $item.style.animation = 'shake .4s ease';
+    setTimeout(() => $item.style.animation = '', 500);
+  }
+}
+
+function nextItem() {
+  currentItem = null;
+  setTimeout(spawnItem, 500);
+}
+
+function updateScore() {
+  const done = totalItems - queue.length - (currentItem ? 0 : 0);
+  const shown = score;
+  $badge.textContent = `⭐ ${shown} / ${totalItems}`;
+  const cur = totalItems - queue.length;
+  $progTxt.textContent = `Objeto ${Math.min(cur, totalItems)} de ${totalItems}`;
+}
+
+// ── END GAME ──────────────────────────────────────────
+function endGame() {
+  $item.style.display  = 'none';
+  $label.style.display = 'none';
+  currentItem = null;
+
+  setTimeout(() => {
+    hide($game); show($win);
+    document.getElementById('win-stars').textContent = '⭐'.repeat(Math.min(score, totalItems));
+    bigConfetti();
+    playCelebration();
+    spawnFireworks();
+    speakSafe('¡Felicidades! Has limpiado el parque. ¡Gracias por ayudar a cuidar nuestro planeta!');
+  }, 600);
+}
+
+function spawnFireworks() {
+  const emojis = ['🎆','🎇','✨','🌟','💥','🎉'];
+  for (let i=0; i<10; i++) {
+    setTimeout(() => {
+      const fw = document.createElement('div');
+      fw.className = 'firework';
+      fw.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      fw.style.left = Math.random()*80 + 10 + 'vw';
+      fw.style.top  = Math.random()*60 + 5  + 'vh';
+      $win.appendChild(fw);
+      setTimeout(() => fw.remove(), 1600);
+    }, i * 300);
+  }
+}
+
+function replay() {
+  // Remove old fireworks
+  $win.querySelectorAll('.firework').forEach(f=>f.remove());
+  hide($win);
+  score = 0;
+  queue = shuffle([...ITEMS]);
+  buildStarsRow();
+  updateScore();
+  show($game);
+  setTimeout(() => {
+    speakSafe('¡Vamos de nuevo! Ayúdame a limpiar el parque.', () => setTimeout(spawnItem, 400));
+  }, 300);
+}
+
+// ── SHOW / HIDE ───────────────────────────────────────
+function show(el) { el.classList.remove('hidden'); }
+function hide(el) { el.classList.add('hidden'); }
+
+// ── DRAG & TOUCH ──────────────────────────────────────
+// We also support tap-on-bin as primary interaction for toddlers
+// Drag is secondary / desktop-friendly
+
+let startOffX = 0, startOffY = 0;
+
+$item.addEventListener('mousedown', dragStart);
+$item.addEventListener('touchstart', dragStart, {passive:true});
+
+function dragStart(e) {
+  if (!currentItem) return;
+  isDragging = true;
+  const pt = e.touches ? e.touches[0] : e;
+  const rect = $item.getBoundingClientRect();
+  startOffX = pt.clientX - rect.left;
+  startOffY = pt.clientY - rect.top;
+  $item.style.transition = '';
+}
+
+document.addEventListener('mousemove', dragMove);
+document.addEventListener('touchmove', dragMove, {passive:false});
+function dragMove(e) {
+  if (!isDragging) return;
+  if (e.cancelable) e.preventDefault();
+  const pt = e.touches ? e.touches[0] : e;
+  const nx = pt.clientX - startOffX;
+  const ny = pt.clientY - startOffY;
+  $item.style.left = nx + 'px';
+  $item.style.top  = ny + 'px';
+  positionLabel();
+
+  // Highlight bins when near bottom
+  const nearBottom = pt.clientY > window.innerHeight * 0.6;
+  highlightBins(nearBottom);
+}
+
+document.addEventListener('mouseup',  dragEnd);
+document.addEventListener('touchend', dragEnd);
+function dragEnd(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  highlightBins(false);
+  if (!currentItem) return;
+
+  const pt = e.changedTouches ? e.changedTouches[0] : e;
+  const dropped = document.elementFromPoint(pt.clientX, pt.clientY);
+  const bin = dropped?.closest('.bin');
+  if (bin) {
+    const type = bin.id.replace('bin-','');
+    evaluate(type);
+  } else {
+    // Snap back to center
+    const cx = window.innerWidth/2 - 50;
+    const cy = window.innerHeight * .4 - 50;
+    $item.style.transition = 'left .3s ease, top .3s ease';
+    $item.style.left = cx + 'px';
+    $item.style.top  = cy + 'px';
+    setTimeout(() => {
+      $item.style.transition = '';
+      positionLabel();
+    }, 320);
+  }
+}
+
+// Shake keyframes injection
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = `@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-14px);}
+  40%{transform:translateX(14px);}
+  60%{transform:translateX(-10px);}
+  80%{transform:translateX(10px);}
+}`;
+document.head.appendChild(shakeStyle);
+
+// ── AUTO-START VOICE ON FIRST INTERACTION ─────────────
+document.getElementById('btn-start').addEventListener('click', () => {
+  // AudioContext starts on click — nothing extra needed
+});
+
+</script>
+</body>
+</html>

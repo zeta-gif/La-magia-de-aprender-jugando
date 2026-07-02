@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Reino Mágico del Aprendizaje - Preescolar</title>
+  <link rel="icon" type="image/png" href="img/hola.png">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Pacifico&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+    
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e1f5fe 100%);
+      min-height: 100vh;
+      color: #4a148c;
+      padding: 30px 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+  
+    body::before {
+      content: "✨";
+      position: fixed;
+      top: 10%; left: 5%;
+      font-size: 2rem;
+      opacity: 0.5;
+      animation: float 4s ease-in-out infinite;
+    }
+    body::after {
+      content: "⭐";
+      position: fixed;
+      bottom: 15%; right: 8%;
+      font-size: 1.8rem;
+      opacity: 0.5;
+      animation: float 5s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(20deg); }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+   
+    header {
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .main-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      color: #ff4081;
+      text-shadow: 4px 4px 0px #ffffff, 7px 7px 0px #ba68c8;
+      margin-bottom: 10px;
+      animation: rainbowText 6s infinite linear;
+    }
+
+    .subtitle {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #6a1b9a;
+      background: rgba(255, 255, 255, 0.7);
+      display: inline-block;
+      padding: 8px 25px;
+      border-radius: 30px;
+      border: 3px dashed #ff4081;
+    }
+
+   
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 50px;
+    }
+
+    .game-card {
+      background: white;
+      border-radius: 32px;
+      padding: 30px 20px;
+      text-decoration: none;
+      color: #1a1a1a;
+      border: 4px solid #fff;
+      box-shadow: 0 10px 20px rgba(186, 104, 200, 0.2);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+   
+    .card-lenguajes { background: #fff0f6; border-color: #ff85c0; box-shadow: 0 12px 0px #ff85c0; } /* Pinkie Pie */
+    .card-saberes { background: #f6ffed; border-color: #b7eb8f; box-shadow: 0 12px 0px #b7eb8f; } /* Fluttershy */
+    .card-etica { background: #f9f0ff; border-color: #d3adf7; box-shadow: 0 12px 0px #d3adf7; } /* Twilight Sparkle */
+    .card-humano { background: #e6f7ff; border-color: #91d5ff; box-shadow: 0 12px 0px #91d5ff; } /* Rainbow Dash */
+
+    .game-card:hover {
+      transform: translateY(-8px);
+    }
+    .card-lenguajes:hover { box-shadow: 0 18px 0px #ff85c0, 0 15px 25px rgba(255, 133, 192, 0.4); }
+    .card-saberes:hover { box-shadow: 0 18px 0px #b7eb8f, 0 15px 25px rgba(183, 235, 143, 0.4); }
+    .card-etica:hover { box-shadow: 0 18px 0px #d3adf7, 0 15px 25px rgba(211, 173, 247, 0.4); }
+    .card-humano:hover { box-shadow: 0 18px 0px #91d5ff, 0 15px 25px rgba(145, 213, 255, 0.4); }
+
+    .card-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+      display: inline-block;
+      filter: drop-shadow(2px 2px 0px white);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #4a148c;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 1rem;
+      color: #6a1b9a;
+      font-weight: 400;
+    }
+
+  
+    .info-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 20px;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(5px);
+      border-radius: 30px;
+      padding: 35px;
+      border: 4px dashed #ba68c8;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+      text-align: left;
+    }
+
+    .info-box h2 {
+      font-family: 'Pacifico', cursive;
+      color: #ff4081;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+   
+    .info-list {
+      list-style: none;
+    }
+
+    .info-list li {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      padding-left: 30px;
+      position: relative;
+      color: #4a148c;
+      font-weight: 600;
+    }
+
+    .info-list li::before {
+      content: "🎈";
+      position: absolute;
+      left: 0;
+      top: -2px;
+      font-size: 1.2rem;
+    }
+
+    .team-list li::before {
+      content: "👑"; /* Corona para las princesas/integrantes del equipo */
+    }
+
+    .project-pill {
+      background: #ba68c8;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: inline-block;
+      margin-bottom: 5px;
+    }
+
+    
+    @media (max-width: 768px) {
+      .info-container { grid-template-columns: 1fr; }
+      body { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+  
+    <header>
+      <h1 class="main-title">Mi Entorno Virtual de Aprendizaje</h1>
+      <p class="subtitle">✨ ¡Juega, descubre y diviértete con tus amigas Pony! ✨</p>
+    </header>
+
+    
+    <main class="menu-grid">
+      
+      
+      <a href="aventura_vocales.html" class="game-card card-lenguajes"  target="_blank" >
+        <span class="card-icon">🦄</span>
+        <h2 class="card-title">Lenguajes</h2>
+        <p class="card-desc">Canta, habla, dibuja y aprende palabras mágicas.</p>
+      </a>
+
+      
+      <a href="pulpito_matematico.html" class="game-card card-saberes" target="_blank">
+        <span class="card-icon">🦋</span>
+        <h2 class="card-title">Saberes y Ciencia</h2>
+        <p class="card-desc">¡Cuenta figuras y descubre patrones!</p>
+      </a>
+
+      
+      <a href="etica.html" class="game-card card-etica" target="_blank">
+        <span class="card-icon">🔮</span>
+        <h2 class="card-title">Ética y Sociedad</h2>
+        <p class="card-desc">Aprende a cuidar el planeta y a ser un gran amigo.</p>
+      </a>
+
+      
+      <a href="memorama_emociones.html" class="game-card card-humano" target="_blank">
+        <span class="card-icon">🌈</span>
+        <h2 class="card-title">Humano y Comunidad</h2>
+        <p class="card-desc">¡Mueve tu cuerpo, conoce tus emociones y juega en equipo!</p>
+      </a>
+
+    </main>
+
+    
+    <section class="info-container">
+      
+      
+      <div class="info-box">
+        <h2>🍎 Datos del Proyecto</h2>
+        <ul class="info-list">
+          <li><span class="project-pill">Nombre:</span> Entorno Virtual de Aprendizaje</li>
+          <li><span class="project-pill">Escuela:</span> Escuela Normal Sierra Hidalguense</li>
+          <li><span class="project-pill">Grado y Grupo:</span> 2° LEPREE "U"</li>
+          <li><span class="project-pill">Propósito:</span> Implementar actividades correspondiententes a los campos formativos mediante el uso de tecnologías lúdicas y la magia de la amistad 🍎🦄.</li>
+        </ul>
+      </div>
+
+     
+      <div class="info-box">
+        <h2>💖 Datos del Equipo</h2>
+        <ul class="info-list team-list">
+          <li>Leidy Montserrat Hernandez Francisco</li>
+          <li>Fibili</li>
+          <li>Yurith</li>
+          <li>Gore</li>
+          <li><strong>Docente de curso:</strong> Profesor. Pedrito</li>
+        </ul>
+      </div>
+
+    </section>
+
+  </div>
+
+</body>
+</html>

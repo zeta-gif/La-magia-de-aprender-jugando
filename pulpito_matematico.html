@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Púlpito Matemático - ¡Aventura Submarina!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            /* Degradado de océano superficial a arena de playa */
+            background: linear-gradient(180deg, #81D4FA 0%, #B3E5FC 40%, #E1F5FE 70%, #FFE0B2 85%, #FFCC80 100%);
+            margin: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            touch-action: manipulation;
+            user-select: none;
+        }
+        h1, h2, h3, .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        /* Animaciones Divertidas */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+        @keyframes bounce-in {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes tada {
+            0% { transform: scale(1); }
+            10%, 20% { transform: scale(0.9) rotate(-3deg); }
+            30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+            40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+            100% { transform: scale(1); rotate(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) rotate(-5deg); }
+            40%, 80% { transform: translateX(8px) rotate(5deg); }
+        }
+        @keyframes bubble-rise {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .floating { animation: float 4s ease-in-out infinite; }
+        .bounce-in { animation: bounce-in 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .tada { animation: tada 1s ease-in-out; }
+        .shake-wrong { animation: shake 0.5s ease-in-out; }
+        .pulse-btn { transition: transform 0.2s, box-shadow 0.2s; }
+        .pulse-btn:active { transform: scale(0.95); box-shadow: 0 0px 0 rgba(0,0,0,0.2); }
+        .pulse-btn:hover { transform: scale(1.05); }
+
+        /* Burbujas */
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.2));
+            border-radius: 50%;
+            animation: bubble-rise 8s infinite linear;
+            pointer-events: none;
+            z-index: 0;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Botones de Opciones */
+        .game-option {
+            box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .game-option:active {
+            transform: translateY(8px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.15);
+        }
+        .wrong-option {
+            opacity: 0.5;
+            transform: scale(0.9);
+            pointer-events: none;
+            filter: grayscale(100%);
+        }
+
+        /* Rayos de fondo para victorias */
+        .sunburst {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 200vmax; height: 200vmax;
+            margin-left: -100vmax; margin-top: -100vmax;
+            background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.4) 0deg 15deg, transparent 15deg 30deg);
+            animation: spin-slow 20s linear infinite;
+            z-index: -1;
+        }
+
+        /* Confeti */
+        .confetti {
+            position: absolute;
+            width: 15px; height: 15px;
+            animation: fall linear forwards;
+            z-index: 100;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+        /* Título Colores */
+        .title-m { color: #ff5722; } .title-a { color: #ffeb3b; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .title-t { color: #e91e63; } .title-e { color: #9c27b0; } .title-m2 { color: #00bcd4; }
+        .title-a2 { color: #4caf50; } .title-t2 { color: #ff9800; } .title-i { color: #f44336; }
+        .title-c { color: #8bc34a; } .title-o { color: #03a9f4; }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Burbujas decorativas -->
+    <div class="bubble" style="left: 10%; width: 40px; height: 40px; animation-duration: 7s; animation-delay: 0s;"></div>
+    <div class="bubble" style="left: 85%; width: 25px; height: 25px; animation-duration: 9s; animation-delay: 2s;"></div>
+    <div class="bubble" style="left: 20%; width: 60px; height: 60px; animation-duration: 10s; animation-delay: 4s;"></div>
+    <div class="bubble" style="left: 70%; width: 35px; height: 35px; animation-duration: 8s; animation-delay: 1s;"></div>
+    <div class="bubble" style="left: 50%; width: 20px; height: 20px; animation-duration: 6s; animation-delay: 5s;"></div>
+
+    <!-- Decoración de Fondo: Algas y Corales (Fijas abajo) -->
+    <div class="fixed bottom-0 left-0 w-full h-32 pointer-events-none z-0 flex justify-between items-end px-4 sm:px-10 opacity-80">
+        <!-- Algas Izquierda -->
+        <svg width="100" height="150" viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="floating" style="animation-duration: 5s;">
+            <path d="M20 150 Q10 100 30 70 T20 0" stroke="#4CAF50" stroke-width="12" stroke-linecap="round" fill="none"/>
+            <path d="M50 150 Q40 110 60 80 T45 20" stroke="#81C784" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path d="M80 150 Q90 120 70 90 T85 40" stroke="#388E3C" stroke-width="8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <!-- Corales Derecha -->
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="floating" style="animation-duration: 4.5s;">
+            <path d="M60 120 L60 60" stroke="#F06292" stroke-width="14" stroke-linecap="round"/>
+            <path d="M60 90 Q40 80 20 50" stroke="#F06292" stroke-width="12" stroke-linecap="round" fill="none"/>
+            <path d="M60 80 Q90 70 100 40" stroke="#F06292" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path d="M30 65 Q20 50 10 30" stroke="#F06292" stroke-width="8" stroke-linecap="round" fill="none"/>
+        </svg>
+    </div>
+
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden hidden"></div>
+
+    <div id="app" class="relative max-w-5xl mx-auto min-h-screen flex flex-col p-4 sm:p-6 z-10">
+        
+        <!-- PANTALLA DE MENÚ -->
+        <div id="main-menu" class="flex flex-col items-center justify-center flex-grow transition-opacity duration-500">
+            
+            <div class="text-center mb-2 mt-4 bounce-in">
+                <h1 class="text-6xl sm:text-7xl text-[#7b1fa2] mb-0 title-font drop-shadow-[0_4px_4px_rgba(255,255,255,0.8)]" style="-webkit-text-stroke: 2px white;">PÚLPITO</h1>
+                <h2 class="text-5xl sm:text-6xl title-font tracking-wide drop-shadow-[0_4px_4px_rgba(255,255,255,0.8)]" style="-webkit-text-stroke: 1px white;">
+                    <span class="title-m">M</span><span class="title-a">A</span><span class="title-t">T</span><span class="title-e">E</span><span class="title-m2">M</span><span class="title-a2">Á</span><span class="title-t2">T</span><span class="title-i">I</span><span class="title-c">C</span><span class="title-o">O</span>
+                </h2>
+            </div>
+
+            <!-- Púlpito y Cartel Animado (Estilo Playa Original) -->
+            <div class="relative flex flex-col items-center mb-10 floating">
+                <!-- Púlpito SVG (Versión Linda) -->
+                <svg width="250" height="200" viewBox="0 0 200 200" class="drop-shadow-xl z-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M40 120 Q10 140 30 170 Q50 140 70 120" fill="#9b5de5" stroke="#7a3ebb" stroke-width="4"/>
+                    <path d="M160 120 Q190 140 170 170 Q150 140 130 120" fill="#9b5de5" stroke="#7a3ebb" stroke-width="4"/>
+                    <path d="M50 100 C50 40 150 40 150 100 C160 150 130 160 100 160 C70 160 40 150 50 100Z" fill="#a06cd5" stroke="#7a3ebb" stroke-width="4"/>
+                    <path d="M50 120 Q10 130 20 150 Q40 150 60 140" fill="#ba86e8" stroke="#7a3ebb" stroke-width="3"/>
+                    <path d="M150 120 Q190 130 180 150 Q160 150 140 140" fill="#ba86e8" stroke="#7a3ebb" stroke-width="3"/>
+                    <!-- Ojos -->
+                    <circle cx="75" cy="85" r="16" fill="white"/>
+                    <circle cx="125" cy="85" r="16" fill="white"/>
+                    <circle cx="75" cy="85" r="8" fill="black"/>
+                    <circle cx="125" cy="85" r="8" fill="black"/>
+                    <circle cx="72" cy="82" r="3" fill="white"/>
+                    <circle cx="122" cy="82" r="3" fill="white"/>
+                    <!-- Sonrisa -->
+                    <path d="M90 115 Q100 125 110 115" stroke="black" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <!-- Figuras en tentáculos -->
+                    <path d="M20 145 L30 125 L40 145 Z" fill="#ff3b3b" class="drop-shadow-sm"/>
+                    <rect x="165" y="125" width="20" height="20" rx="3" fill="#00e5ff" class="drop-shadow-sm"/>
+                </svg>
+
+                <!-- Cartel de madera -->
+                <div class="bg-[#8b5a2b] p-3 rounded-lg border-4 border-[#5c3a18] shadow-xl z-20 -mt-10 relative transform rotate-1 hover:rotate-0 transition-transform">
+                    <div class="bg-[#f5deb3] p-4 rounded border-2 border-[#d2b48c] text-center w-64">
+                        <p class="text-2xl font-bold text-[#5c3a18] leading-tight title-font">¡Aprendemos<br>jugando!</p>
+                    </div>
+                    <!-- Clavos -->
+                    <div class="absolute top-2 left-2 w-3 h-3 bg-gray-400 rounded-full border border-gray-600 shadow-inner"></div>
+                    <div class="absolute top-2 right-2 w-3 h-3 bg-gray-400 rounded-full border border-gray-600 shadow-inner"></div>
+                    <div class="absolute bottom-2 left-2 w-3 h-3 bg-gray-400 rounded-full border border-gray-600 shadow-inner"></div>
+                    <div class="absolute bottom-2 right-2 w-3 h-3 bg-gray-400 rounded-full border border-gray-600 shadow-inner"></div>
+                </div>
+            </div>
+
+            <!-- Botones de Nivel -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl px-4 z-20">
+                
+                <button onclick="startGame(1)" class="pulse-btn bg-white/90 backdrop-blur-sm rounded-full p-6 border-8 border-[#4caf50] flex flex-col items-center text-center shadow-[0_10px_0_#388e3c]">
+                    <div class="bg-[#4caf50] text-white rounded-full w-16 h-16 flex items-center justify-center text-4xl font-bold title-font mb-3 border-4 border-white shadow-md">1</div>
+                    <h3 class="text-[#2e7d32] font-black text-lg uppercase leading-tight mb-2">Conteo y<br>Cantidades</h3>
+                    <div class="text-4xl">🐚🐠🦀</div>
+                </button>
+
+                <button onclick="startGame(2)" class="pulse-btn bg-white/90 backdrop-blur-sm rounded-full p-6 border-8 border-[#2196f3] flex flex-col items-center text-center shadow-[0_10px_0_#1976d2] mt-4 md:mt-0">
+                    <div class="bg-[#2196f3] text-white rounded-full w-16 h-16 flex items-center justify-center text-4xl font-bold title-font mb-3 border-4 border-white shadow-md">2</div>
+                    <h3 class="text-[#1565c0] font-black text-lg uppercase leading-tight mb-2">Figuras<br>Divertidas</h3>
+                    <div class="flex space-x-3 items-center">
+                        <div class="w-8 h-8 bg-[#f44336] rounded-full drop-shadow-sm"></div>
+                        <div class="w-8 h-8 bg-[#ffeb3b] drop-shadow-sm" style="clip-path: polygon(50% 0%, 0% 100%, 100% 100%);"></div>
+                        <div class="w-8 h-8 bg-[#4caf50] rounded drop-shadow-sm"></div>
+                    </div>
+                </button>
+
+                <button onclick="startGame(3)" class="pulse-btn bg-white/90 backdrop-blur-sm rounded-full p-6 border-8 border-[#e91e63] flex flex-col items-center text-center shadow-[0_10px_0_#c2185b] mt-4 md:mt-0">
+                    <div class="bg-[#e91e63] text-white rounded-full w-16 h-16 flex items-center justify-center text-4xl font-bold title-font mb-3 border-4 border-white shadow-md">3</div>
+                    <h3 class="text-[#ad1457] font-black text-lg uppercase leading-tight mb-2">Secuencias de<br>Patrones</h3>
+                    <div class="text-3xl">🐢🐬🐢❓</div>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- PANTALLA DE JUEGO -->
+        <div id="game-screen" class="hidden flex-col items-center w-full flex-grow relative z-20">
+            
+            <!-- Encabezado de Juego -->
+            <div class="w-full flex justify-between items-center mb-4 bg-white/80 backdrop-blur-md rounded-full py-2 px-4 shadow-md border-4 border-white max-w-4xl">
+                <button onclick="returnToMenu()" class="pulse-btn bg-[#ff5252] text-white font-black py-2 px-5 rounded-full border-b-4 border-[#d32f2f] flex items-center text-lg shadow-sm">
+                    <span>⬅ Volver</span>
+                </button>
+                
+                <div id="progress-stars" class="flex space-x-2 text-3xl">
+                    <!-- Estrellas (Conchitas/Estrellas de mar) inyectadas por JS -->
+                </div>
+            </div>
+
+            <!-- Tablero Dinámico (Parece una burbuja de cristal o tabla de arena) -->
+            <div id="game-board" class="w-full max-w-3xl bg-white/95 backdrop-blur-lg rounded-[3rem] p-6 sm:p-12 shadow-2xl border-8 border-white text-center flex flex-col justify-center items-center relative overflow-hidden bounce-in">
+                <!-- Contenido Inyectado -->
+            </div>
+        </div>
+
+        <!-- PANTALLA DE VICTORIA FINAL -->
+        <div id="win-screen" class="hidden flex-col items-center justify-center w-full flex-grow z-40 relative">
+            <div class="sunburst"></div>
+            <div class="bg-white/95 backdrop-blur-xl p-10 rounded-[3rem] border-8 border-[#ffd700] shadow-2xl text-center flex flex-col items-center tada max-w-md">
+                <div class="text-9xl mb-4 drop-shadow-lg">👑</div>
+                <h2 class="title-font text-5xl text-[#f57f17] mb-2 drop-shadow-sm">¡Tesoro Encontrado!</h2>
+                <p class="text-2xl font-bold text-gray-700 mb-8">Completaste todos los niveles submarinos. ¡Eres genial!</p>
+                <button onclick="returnToMenu()" class="pulse-btn w-full bg-[#00bcd4] text-white title-font text-3xl py-4 rounded-full shadow-[0_8px_0_#00838f] hover:bg-[#26c6da]">
+                    Jugar de Nuevo
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal ¡Correcto! -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+        <div id="feedback-card" class="bg-white rounded-[3rem] p-8 max-w-sm w-11/12 text-center transform scale-0 transition-transform duration-300 border-8 border-[#00bcd4] shadow-2xl">
+            <div id="feedback-emoji" class="text-8xl mb-2 tada drop-shadow-md">🐙</div>
+            <h2 id="feedback-title" class="title-font text-5xl text-[#00bcd4] mb-6 drop-shadow-sm">¡Súper!</h2>
+            <button onclick="nextLevel()" class="pulse-btn w-full bg-[#ff9800] text-white title-font text-3xl py-4 rounded-full shadow-[0_8px_0_#f57c00]">
+                Siguiente ➡
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- BASE DE DATOS DE NIVELES SUBMARINOS ---
+        
+        // Formas SVGs
+        const getShape = (type, color) => {
+            if(type==='circle') return `<div class="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-black/10 inline-block drop-shadow-md" style="background-color: ${color};"></div>`;
+            if(type==='square') return `<div class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl border-4 border-black/10 inline-block drop-shadow-md" style="background-color: ${color};"></div>`;
+            if(type==='triangle') return `<div class="w-20 h-20 sm:w-28 sm:h-28 inline-block drop-shadow-md" style="clip-path: polygon(50% 0%, 0% 100%, 100% 100%); background-color: ${color};"></div>`;
+            if(type==='star') return `<div class="text-7xl sm:text-8xl drop-shadow-md leading-none inline-block filter hue-rotate-15">⭐</div>`;
+            return `<div class="text-6xl">${type}</div>`; // Si es emoji
+        };
+
+        const levelsData = {
+            1: [ // MODO 1: CONTEO (Temática Mar)
+                { q: "¿Cuántas conchitas hay?", emoji: "🐚", count: 3, options: [1, 2, 3], answer: 3, bg: "bg-orange-50", border: "border-orange-300" },
+                { q: "¡Cuenta los pececitos!", emoji: "🐠", count: 5, options: [3, 4, 5], answer: 5, bg: "bg-blue-50", border: "border-blue-300" },
+                { q: "¿Cuántos cangrejos ves?", emoji: "🦀", count: 2, options: [2, 4, 5], answer: 2, bg: "bg-red-50", border: "border-red-300" },
+                { q: "¿Cuántos pulpitos bebés?", emoji: "🐙", count: 4, options: [1, 3, 4], answer: 4, bg: "bg-purple-50", border: "border-purple-300" },
+            ],
+            2: [ // MODO 2: FIGURAS (Colores vibrantes)
+                { q: "Toca el CÍRCULO", target: "circle", targetColor: "#f44336", options: [{t:'square', c:'#2196f3'}, {t:'circle', c:'#f44336'}, {t:'triangle', c:'#4caf50'}], answer: "circle", bg: "bg-red-50", border: "border-red-300" },
+                { q: "Encuentra el TRIÁNGULO", target: "triangle", targetColor: "#ffeb3b", options: [{t:'triangle', c:'#ffeb3b'}, {t:'circle', c:'#9c27b0'}, {t:'square', c:'#f44336'}], answer: "triangle", bg: "bg-yellow-50", border: "border-yellow-300" },
+                { q: "¿Dónde está el CUADRADO?", target: "square", targetColor: "#2196f3", options: [{t:'circle', c:'#ff9800'}, {t:'triangle', c:'#e91e63'}, {t:'square', c:'#2196f3'}], answer: "square", bg: "bg-blue-50", border: "border-blue-300" },
+                { q: "¡Toca la ESTRELLA!", target: "star", targetColor: "#ffeb3b", options: [{t:'square', c:'#4caf50'}, {t:'star', c:''}, {t:'circle', c:'#2196f3'}], answer: "star", bg: "bg-purple-50", border: "border-purple-300" },
+            ],
+            3: [ // MODO 3: PATRONES (Animales marinos)
+                { q: "¿Qué animalito sigue?", seq: ['🦀','🐠','🦀','🐠'], options: ['🦀','🐠'], answer: '🦀', bg: "bg-cyan-50", border: "border-cyan-300" },
+                { q: "¡Completa la fila!", seq: ['🐚','🐙','🐚','🐙'], options: ['🐙','🐚'], answer: '🐚', bg: "bg-pink-50", border: "border-pink-300" },
+                { q: "¿Qué tortuga o delfín va?", seq: ['🐢','🐬','🐢','🐬'], options: ['🐢','🐬'], answer: '🐢', bg: "bg-green-50", border: "border-green-300" },
+                { q: "¡Adivina el último!", seq: ['🐋','🐡','🐋','🐡'], options: ['🐡','🐋'], answer: '🐋', bg: "bg-blue-50", border: "border-blue-300" },
+            ]
+        };
+
+        // --- ESTADO DEL JUEGO ---
+        let currentMode = 0;
+        let currentLevelIndex = 0;
+        let expectedAnswer = null;
+        const totalLevelsPerMode = 4;
+
+        // --- DOM Elements ---
+        const mainMenu = document.getElementById('main-menu');
+        const gameScreen = document.getElementById('game-screen');
+        const gameBoard = document.getElementById('game-board');
+        const winScreen = document.getElementById('win-screen');
+        const progressStars = document.getElementById('progress-stars');
+        
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackCard = document.getElementById('feedback-card');
+
+        // --- LÓGICA PRINCIPAL ---
+
+        function startGame(mode) {
+            currentMode = mode;
+            currentLevelIndex = 0;
+            
+            mainMenu.classList.add('hidden');
+            winScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+            
+            document.getElementById('confetti-container').innerHTML = ''; 
+            
+            renderLevel();
+        }
+
+        function returnToMenu() {
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+            winScreen.classList.add('hidden');
+            winScreen.classList.remove('flex');
+            mainMenu.classList.remove('hidden');
+            document.getElementById('confetti-container').innerHTML = '';
+        }
+
+        function renderProgress() {
+            let starsHtml = '';
+            for(let i=0; i<totalLevelsPerMode; i++) {
+                if(i < currentLevelIndex) {
+                    starsHtml += `<span class="text-yellow-400 drop-shadow-md tada inline-block text-4xl">⭐</span>`;
+                } else {
+                    starsHtml += `<span class="text-white opacity-40 drop-shadow-sm inline-block text-4xl filter grayscale">⭐</span>`;
+                }
+            }
+            progressStars.innerHTML = starsHtml;
+        }
+
+        function renderLevel() {
+            renderProgress();
+            
+            gameBoard.classList.remove('bounce-in', 'shake-wrong');
+            void gameBoard.offsetWidth; 
+            gameBoard.classList.add('bounce-in');
+
+            const lvlData = levelsData[currentMode][currentLevelIndex];
+            expectedAnswer = lvlData.answer;
+
+            gameBoard.className = `w-full max-w-3xl rounded-[3rem] p-6 sm:p-10 shadow-2xl border-8 ${lvlData.bg} ${lvlData.border} text-center flex flex-col justify-center items-center relative overflow-hidden bounce-in`;
+
+            let contentHtml = `<h2 class="title-font text-3xl sm:text-5xl text-[#37474f] mb-10 drop-shadow-sm">${lvlData.q}</h2>`;
+
+            if (currentMode === 1) { 
+                let visualItems = `<div class="flex flex-wrap justify-center gap-4 sm:gap-6 mb-12">`;
+                for(let i=0; i<lvlData.count; i++) {
+                    visualItems += `<div class="text-7xl sm:text-9xl drop-shadow-lg floating" style="animation-delay: ${i*0.2}s">${lvlData.emoji}</div>`;
+                }
+                visualItems += `</div>`;
+
+                let opts = [...lvlData.options].sort(() => Math.random() - 0.5);
+                let btnHtml = `<div class="flex justify-center gap-4 sm:gap-8 w-full">`;
+                opts.forEach(opt => {
+                    btnHtml += `<button onclick="checkAnswer(${opt}, this)" class="game-option flex-1 bg-white border-4 border-[#00bcd4] rounded-full text-6xl title-font text-[#00838f] py-6 shadow-md hover:bg-[#e0f7fa]">${opt}</button>`;
+                });
+                btnHtml += `</div>`;
+
+                contentHtml += visualItems + btnHtml;
+            } 
+            else if (currentMode === 2) { 
+                let targetVisual = getShape(lvlData.target, lvlData.targetColor);
+                let targetDisplay = `<div class="mb-12 p-8 bg-white/70 rounded-3xl inline-block shadow-sm border-4 border-white">${targetVisual}</div>`;
+
+                let opts = [...lvlData.options].sort(() => Math.random() - 0.5);
+                let btnHtml = `<div class="flex justify-center gap-4 sm:gap-8 w-full">`;
+                opts.forEach(opt => {
+                    btnHtml += `<button onclick="checkAnswer('${opt.t}', this)" class="game-option flex-1 bg-white border-4 border-gray-200 rounded-[2rem] py-8 px-2 flex justify-center items-center shadow-md hover:border-[#00bcd4]">
+                                    ${getShape(opt.t, opt.c)}
+                                </button>`;
+                });
+                btnHtml += `</div>`;
+
+                contentHtml += targetDisplay + btnHtml;
+            }
+            else if (currentMode === 3) { 
+                let seqHtml = `<div class="flex flex-wrap justify-center items-center gap-3 sm:gap-6 mb-12 bg-white/50 p-6 rounded-[2rem] shadow-sm border-4 border-white">`;
+                lvlData.seq.forEach(item => {
+                    seqHtml += `<div class="text-6xl sm:text-8xl drop-shadow-md">${item}</div>`;
+                });
+                seqHtml += `<div class="w-20 h-20 sm:w-24 sm:h-24 border-8 border-dashed border-gray-400 rounded-full flex items-center justify-center text-5xl title-font text-gray-400 pulse-btn bg-white/80">?</div>`;
+                seqHtml += `</div>`;
+
+                let opts = [...lvlData.options].sort(() => Math.random() - 0.5);
+                let btnHtml = `<div class="flex justify-center gap-6 sm:gap-10 w-full">`;
+                opts.forEach(opt => {
+                    btnHtml += `<button onclick="checkAnswer('${opt}', this)" class="game-option flex-1 max-w-[180px] bg-white border-4 border-[#00bcd4] rounded-[2rem] py-6 text-7xl sm:text-8xl shadow-md hover:bg-[#e0f7fa]">
+                                    ${opt}
+                                </button>`;
+                });
+                btnHtml += `</div>`;
+
+                contentHtml += seqHtml + btnHtml;
+            }
+
+            gameBoard.innerHTML = contentHtml;
+        }
+
+        // --- VALIDACIÓN Y FLUJO ---
+
+        function checkAnswer(selected, buttonElem) {
+            if (String(selected) === String(expectedAnswer)) {
+                showFeedbackModal();
+            } else {
+                gameBoard.classList.remove('shake-wrong');
+                void gameBoard.offsetWidth;
+                gameBoard.classList.add('shake-wrong');
+                buttonElem.classList.add('wrong-option');
+            }
+        }
+
+        function showFeedbackModal() {
+            // Emojis de éxito con temática marina
+            const emojis = ["🌟", "🐙", "🐬", "🦀", "🐠"];
+            const titles = ["¡Súper!", "¡Excelente!", "¡Muy Bien!", "¡Genial!"];
+            
+            document.getElementById('feedback-emoji').innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            document.getElementById('feedback-title').innerText = titles[Math.floor(Math.random() * titles.length)];
+
+            feedbackModal.classList.remove('hidden');
+            setTimeout(() => {
+                feedbackCard.classList.remove('scale-0');
+                feedbackCard.classList.add('scale-100');
+            }, 10);
+        }
+
+        function nextLevel() {
+            feedbackCard.classList.remove('scale-100');
+            feedbackCard.classList.add('scale-0');
+            
+            setTimeout(() => {
+                feedbackModal.classList.add('hidden');
+                currentLevelIndex++;
+                
+                if (currentLevelIndex < totalLevelsPerMode) {
+                    renderLevel();
+                } else {
+                    showWinScreen();
+                }
+            }, 300);
+        }
+
+        function showWinScreen() {
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+            
+            winScreen.classList.remove('hidden');
+            winScreen.classList.add('flex');
+            
+            fireConfetti();
+        }
+
+        // --- EFECTOS ESPECIALES (CONFETI) ---
+        function fireConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+            
+            // Colores acuáticos y vibrantes
+            const colors = ['#00bcd4', '#4caf50', '#ffeb3b', '#e91e63', '#ff9800', '#ba68c8'];
+            
+            for (let i = 0; i < 70; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                if(Math.random() > 0.5) conf.style.borderRadius = '50%'; // Mezcla de círculos y cuadrados
+                
+                const duration = Math.random() * 3 + 2;
+                conf.style.animationDuration = duration + 's';
+                conf.style.animationDelay = Math.random() * 0.5 + 's';
+                
+                container.appendChild(conf);
+            }
+        }
+    </script>
+</body>
+</html>
